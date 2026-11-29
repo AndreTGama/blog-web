@@ -30,6 +30,13 @@ body {
   color: var(--foreground);
 }
 
+.posts-background-glow {
+  background-image:
+    radial-gradient(ellipse 30rem 26rem at 0% 40%, rgb(255 160 140 / 0.28), transparent 74%),
+    radial-gradient(ellipse 32rem 28rem at 100% 50%, rgb(115 205 255 / 0.28), transparent 74%),
+    radial-gradient(ellipse 30rem 24rem at 70% 0%, rgb(177 160 255 / 0.22), transparent 74%);
+}
+
 .post-content h2 {
   margin: 1.5rem 0;
   font-size: 1.5rem;

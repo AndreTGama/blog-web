@@ -28,16 +28,18 @@ export default function PublicHome() {
       <HeaderMain />
       <main
         id="conteudos"
-        className="mx-auto w-full max-w-[1140px] px-5 py-14 sm:px-8"
+        className="posts-background-glow w-full py-14"
       >
-        <PostsList
-          selectedCategories={selectedCategories}
-          onToggleCategory={toggleCategory}
-          page={page}
-          onPageChange={setPage}
-          showAllLink
-          itemsPerPage={3}
-        />
+        <div className="mx-auto w-full max-w-[1140px] px-5 sm:px-8">
+          <PostsList
+            selectedCategories={selectedCategories}
+            onToggleCategory={toggleCategory}
+            page={page}
+            onPageChange={setPage}
+            showAllLink
+            itemsPerPage={3}
+          />
+        </div>
       </main>
     </div>
   );
