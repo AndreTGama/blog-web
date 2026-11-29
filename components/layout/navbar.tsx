@@ -17,7 +17,7 @@ export default async function Navbar({ locale }: { locale: Locale }) {
       aria-label={t("label")}
       className="border-b border-foreground/10 bg-background fixed top-0 left-0 right-0 z-50"
     >
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+      <div className="mx-auto flex h-18 w-full max-w-[1140px] items-center justify-between gap-4 px-5 sm:px-8">
         <a
           href={`${localePrefix}/`}
           aria-label={t("home")}

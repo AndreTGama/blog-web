@@ -16,8 +16,8 @@ export default function HeaderMain({
       title={title ?? t("title")}
       description={description ?? t("description")}
       backgroundImage="/img/background.png"
-      headerClassName="h-screen overflow-hidden bg-cover bg-center bg-no-repeat"
-      contentClassName="mx-auto max-w-7xl px-5 py-50"
+      headerClassName="flex min-h-screen items-center overflow-hidden bg-cover bg-center bg-no-repeat pt-18"
+      contentClassName="mx-auto w-full max-w-[1140px] px-5 sm:px-8"
       action={action ?? { label: t("action"), href: "#conteudos" }}
     />
   );

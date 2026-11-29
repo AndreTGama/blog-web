@@ -63,7 +63,7 @@ export default function ArticleDetail({ slug }: { slug: string }) {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <main className="mx-auto min-h-[70vh] max-w-7xl px-5 pt-28 pb-10 sm:px-8 sm:pt-32 sm:pb-16">
+      <main className="mx-auto min-h-[70vh] w-full max-w-[1140px] px-5 pt-28 pb-10 sm:px-8 sm:pt-32 sm:pb-16">
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-sm text-foreground/65 transition-colors hover:text-foreground"

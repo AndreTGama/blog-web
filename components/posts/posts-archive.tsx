@@ -30,7 +30,7 @@ export default function PostsArchive() {
       <HeaderArticle />
       <main
         id="conteudos"
-        className="mx-auto min-h-screen max-w-7xl px-5 pb-14 pt-14 sm:px-8 lg:pb-20 lg:pt-20"
+        className="mx-auto min-h-screen w-full max-w-[1140px] px-5 pb-14 pt-14 sm:px-8 lg:pb-20 lg:pt-20"
       >
         <div className="grid gap-10 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-14">
           <CategoriesFilter

@@ -17,7 +17,7 @@ export default function HeaderArticle({
       description={description ?? t("description")}
       backgroundImage="/img/horizontal.png"
       headerClassName="flex h-[22rem] items-center overflow-hidden bg-cover bg-center bg-no-repeat sm:h-[26rem]"
-      contentClassName="mx-auto w-full max-w-7xl px-5 pt-18 sm:px-8"
+      contentClassName="mx-auto w-full max-w-[1140px] px-5 pt-18 sm:px-8"
       action={action}
     />
   );

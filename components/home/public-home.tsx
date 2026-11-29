@@ -28,7 +28,7 @@ export default function PublicHome() {
       <HeaderMain />
       <main
         id="conteudos"
-        className="mx-auto max-w-7xl px-5 py-14 sm:px-8"
+        className="mx-auto w-full max-w-[1140px] px-5 py-14 sm:px-8"
       >
         <PostsList
           selectedCategories={selectedCategories}
