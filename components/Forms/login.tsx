@@ -1,18 +1,19 @@
 "use client";
 
 import { useAuthLogin } from "@/lib/api/generated";
-import { saveAccessToken } from "@/lib/auth/session";
 import type { LoginRequest } from "@/lib/api/generated/models";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "react-toastify";
+import { useQueryClient } from "@tanstack/react-query";
 import Input from "../ui/input";
 import ThemeToggle from "../ui/theme-toggle";
 
 export default function Login() {
   const t = useTranslations("login");
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const loginMutation = useAuthLogin({
@@ -23,17 +24,7 @@ export default function Login() {
           return;
         }
 
-        const result = response.data;
-        if (
-          typeof result === "string" ||
-          !("data" in result) ||
-          typeof result.data.access_token !== "string"
-        ) {
-          toast.error(t("invalidResponse"));
-          return;
-        }
-
-        saveAccessToken(result.data.access_token);
+        queryClient.removeQueries();
         toast.success(t("success"));
         router.replace("/dashboard");
         router.refresh();

@@ -3,30 +3,40 @@
 import { useEffect, useMemo } from "react";
 import { getPostsShowQueryKey, usePostsShow } from "@/lib/api/generated";
 import PostContent from "@/components/home/post-content";
-import { useAccessToken } from "@/lib/auth/session";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useArticleLanguage } from "@/components/ui/article-language-context";
 import type { Locale } from "@/i18n/constants";
 import { formatDate } from "@/lib/utils/format";
-
+import { useQuery } from "@tanstack/react-query";
 
 export default function ArticleDetail({ slug }: { slug: string }) {
   const locale = useLocale();
   const t = useTranslations("article");
   const common = useTranslations("dashboard");
   const { setArticleSlugs } = useArticleLanguage();
-  const accessToken = useAccessToken();
   const postIdentifier = encodeURIComponent(slug);
   const articleQuery = usePostsShow(postIdentifier, {
-    fetch: accessToken
-      ? { headers: { Authorization: `Bearer ${accessToken}` } }
-      : undefined,
     query: {
-      queryKey: [...getPostsShowQueryKey(postIdentifier), locale, accessToken],
+      queryKey: [...getPostsShowQueryKey(postIdentifier), locale],
       retry: false,
     },
+  });
+  const sessionQuery = useQuery({
+    queryKey: ["auth-session"],
+    queryFn: async () => {
+      const response = await fetch("/api/auth/session", { cache: "no-store" });
+      if (!response.ok) throw new Error("Unable to read the current session.");
+      const data: unknown = await response.json();
+      return (
+        typeof data === "object" &&
+        data !== null &&
+        "authenticated" in data &&
+        data.authenticated === true
+      );
+    },
+    staleTime: 0,
   });
 
   const response = articleQuery.data;
@@ -59,7 +69,8 @@ export default function ArticleDetail({ slug }: { slug: string }) {
   const unpublished =
     article !== null &&
     article.status.toLowerCase() !== "published" &&
-    !accessToken;
+    sessionQuery.data !== true;
+  const sessionResolved = sessionQuery.isSuccess || sessionQuery.isError;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -119,20 +130,23 @@ export default function ArticleDetail({ slug }: { slug: string }) {
             </section>
           )}
 
-        {!articleQuery.isPending && !articleQuery.isError && unpublished && (
-          <section className="mt-10 rounded-2xl border border-foreground/10 px-6 py-14 text-center">
-            <h1 className="text-2xl font-semibold">{t("unavailable")}</h1>
-            <p className="mt-3 text-sm text-foreground/65">
-              {t("unpublished")}
-            </p>
-          </section>
-        )}
+        {!articleQuery.isPending &&
+          !articleQuery.isError &&
+          sessionResolved &&
+          unpublished && (
+            <section className="mt-10 rounded-2xl border border-foreground/10 px-6 py-14 text-center">
+              <h1 className="text-2xl font-semibold">{t("unavailable")}</h1>
+              <p className="mt-3 text-sm text-foreground/65">
+                {t("unpublished")}
+              </p>
+            </section>
+          )}
 
         {!articleQuery.isPending &&
           !articleQuery.isError &&
           article !== null &&
           article.status.toLowerCase() !== "published" &&
-          accessToken && (
+          sessionQuery.data === true && (
             <p
               role="status"
               className="mt-6 rounded-md border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200"

@@ -5,15 +5,11 @@ import {
   useAuthLogout,
   useAuthUser,
 } from "@/lib/api/generated";
-import {
-  clearAccessToken,
-  useAccessToken,
-  useSessionReady,
-} from "@/lib/auth/session";
 import { useLocale, useTranslations } from "next-intl";
 import LanguageSwitcher from "@/components/ui/language-switcher";
 import ThemeToggle from "@/components/ui/theme-toggle";
 import { usePathname, useRouter, Link } from "@/i18n/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
@@ -35,26 +31,17 @@ export default function DashboardShell({ children }: DashboardShellProps) {
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
-  const accessToken = useAccessToken();
-  const sessionReady = useSessionReady();
+  const queryClient = useQueryClient();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState<string[]>([]);
   const [collapsedGroups, setCollapsedGroups] = useState<string[]>([]);
   const userQuery = useAuthUser({
-    fetch: accessToken
-      ? { headers: { Authorization: `Bearer ${accessToken}` } }
-      : undefined,
     query: {
-      enabled: Boolean(accessToken),
-      queryKey: [...getAuthUserQueryKey(), accessToken],
+      queryKey: getAuthUserQueryKey(),
       retry: false,
     },
   });
-  const logoutMutation = useAuthLogout({
-    fetch: accessToken
-      ? { headers: { Authorization: `Bearer ${accessToken}` } }
-      : undefined,
-  });
+  const logoutMutation = useAuthLogout();
   const authResponse = userQuery.data;
   const menuGroups = [
     {
@@ -76,18 +63,12 @@ export default function DashboardShell({ children }: DashboardShellProps) {
   ];
 
   useEffect(() => {
-    if (!sessionReady) return;
-
-    if (!accessToken) {
-      router.replace("/login");
-      return;
-    }
-
     if (authResponse?.status === 401) {
-      clearAccessToken();
+      queryClient.removeQueries();
       router.replace("/login");
+      router.refresh();
     }
-  }, [accessToken, authResponse, router, sessionReady]);
+  }, [authResponse, queryClient, router]);
 
   function toggleGroup(label: string) {
     const activeGroup = menuGroups.find((group) => group.label === label);
@@ -115,7 +96,7 @@ export default function DashboardShell({ children }: DashboardShellProps) {
     logoutMutation.mutate(undefined, {
       onSuccess: (response) => {
         if (response.status === 200 || response.status === 401) {
-          clearAccessToken();
+          queryClient.removeQueries();
           toast.success(t("logoutSuccess"));
           router.replace("/login");
           router.refresh();
@@ -123,19 +104,20 @@ export default function DashboardShell({ children }: DashboardShellProps) {
         }
 
         toast.error(t("logoutError"));
+        queryClient.removeQueries();
+        router.replace("/login");
+        router.refresh();
       },
       onError: () => {
         toast.error(t("logoutConnectionError"));
+        queryClient.removeQueries();
+        router.replace("/login");
+        router.refresh();
       },
     });
   }
 
-  if (
-    !sessionReady ||
-    !accessToken ||
-    userQuery.isPending ||
-    authResponse?.status === 401
-  ) {
+  if (userQuery.isPending || authResponse?.status === 401) {
     return <LoadingScreen message={t("verifying")} />;
   }
 

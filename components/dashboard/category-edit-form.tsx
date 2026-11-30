@@ -7,7 +7,6 @@ import {
   useCategoriesUpdate,
 } from "@/lib/api/generated";
 import type { UpdateCategoryRequest } from "@/lib/api/generated/models";
-import { useAccessToken } from "@/lib/auth/session";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useRouter, Link } from "@/i18n/navigation";
@@ -31,27 +30,19 @@ export default function CategoryEditForm({
 }) {
   const t = useTranslations("categoryAdmin");
   const common = useTranslations("dashboard");
-  const accessToken = useAccessToken();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [name, setName] = useState<string | null>(null);
 
   const categoryQuery = useCategoriesShow(categoryId, {
-    fetch: accessToken
-      ? { headers: { Authorization: `Bearer ${accessToken}` } }
-      : undefined,
     query: {
-      enabled: Boolean(accessToken && categoryId),
-      queryKey: [...getCategoriesShowQueryKey(categoryId), accessToken],
+      enabled: Boolean(categoryId),
+      queryKey: getCategoriesShowQueryKey(categoryId),
       retry: false,
     },
   });
 
-  const updateCategory = useCategoriesUpdate({
-    fetch: accessToken
-      ? { headers: { Authorization: `Bearer ${accessToken}` } }
-      : undefined,
-  });
+  const updateCategory = useCategoriesUpdate();
 
   if (categoryQuery.isPending) {
     return <p className="text-foreground/70">{t("loadingSingle")}</p>;

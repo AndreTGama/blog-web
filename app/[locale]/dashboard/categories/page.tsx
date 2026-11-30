@@ -7,7 +7,6 @@ import {
   useCategoriesIndex,
 } from "@/lib/api/generated";
 import type { CategoriesIndexParams } from "@/lib/api/generated/models";
-import { useAccessToken } from "@/lib/auth/session";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
@@ -73,25 +72,16 @@ export default function CategoriesPage() {
   const t = useTranslations("categoryAdmin");
   const common = useTranslations("dashboard");
   const locale = useLocale();
-  const accessToken = useAccessToken();
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const params: CategoriesIndexParams = { limit: 15, page };
   const categoriesQuery = useCategoriesIndex(params, {
-    fetch: accessToken
-      ? { headers: { Authorization: `Bearer ${accessToken}` } }
-      : undefined,
     query: {
-      enabled: Boolean(accessToken),
-      queryKey: [...getCategoriesIndexQueryKey(params), accessToken],
+      queryKey: getCategoriesIndexQueryKey(params),
       retry: false,
     },
   });
-  const deleteCategory = useCategoriesDestroy({
-    fetch: accessToken
-      ? { headers: { Authorization: `Bearer ${accessToken}` } }
-      : undefined,
-  });
+  const deleteCategory = useCategoriesDestroy();
   const currentPageItemCount =
     categoriesQuery.data?.status === 200 &&
     Array.isArray(categoriesQuery.data.data.data.items)

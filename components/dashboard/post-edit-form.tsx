@@ -10,7 +10,6 @@ import {
 } from "@/lib/api/generated";
 import type { PostResource } from "@/lib/api/generated/models";
 import type { UpdatePostRequest } from "@/lib/api/generated/models";
-import { useAccessToken } from "@/lib/auth/session";
 import { useTranslations } from "next-intl";
 import PostContentEditor from "@/components/dashboard/post-content-editor";
 import { useQueryClient } from "@tanstack/react-query";
@@ -76,11 +75,9 @@ function getPostStatus(status: string): PostStatus {
 function PostEditFields({
   post,
   postId,
-  accessToken,
 }: {
   post: PostResource;
   postId: string;
-  accessToken: string;
 }) {
   const t = useTranslations("postForm");
   const postAdmin = useTranslations("postAdmin");
@@ -91,9 +88,8 @@ function PostEditFields({
   const [contentText, setContentText] = useState(post.content);
   const categoryParams = { limit: 100, page: 1 } as const;
   const categoriesQuery = useCategoriesIndex(categoryParams, {
-    fetch: { headers: { Authorization: `Bearer ${accessToken}` } },
     query: {
-      queryKey: [...getCategoriesIndexQueryKey(categoryParams), accessToken],
+      queryKey: getCategoriesIndexQueryKey(categoryParams),
       retry: false,
     },
   });
@@ -105,9 +101,7 @@ function PostEditFields({
   const selectedCategoryIds =
     categoryIds ?? post.categories?.map((category) => category.id) ?? [];
 
-  const updatePost = usePostsUpdate({
-    fetch: { headers: { Authorization: `Bearer ${accessToken}` } },
-  });
+  const updatePost = usePostsUpdate();
 
   function toggleCategory(id: string) {
     setCategoryIds((selected) => {
@@ -326,19 +320,15 @@ export default function PostEditForm({ postId }: { postId: string }) {
   const t = useTranslations("postForm");
   const common = useTranslations("dashboard");
   const postAdmin = useTranslations("postAdmin");
-  const accessToken = useAccessToken();
   const postQuery = usePostsShow(postId, {
-    fetch: accessToken
-      ? { headers: { Authorization: `Bearer ${accessToken}` } }
-      : undefined,
     query: {
-      enabled: Boolean(accessToken && postId),
-      queryKey: [...getPostsShowQueryKey(postId), accessToken],
+      enabled: Boolean(postId),
+      queryKey: getPostsShowQueryKey(postId),
       retry: false,
     },
   });
 
-  if (!accessToken || postQuery.isPending) {
+  if (postQuery.isPending) {
     return <p className="text-foreground/70">{t("loadPost")}</p>;
   }
 
@@ -412,7 +402,6 @@ export default function PostEditForm({ postId }: { postId: string }) {
         key={post.id}
         post={post}
         postId={postId}
-        accessToken={accessToken}
       />
     </div>
   );

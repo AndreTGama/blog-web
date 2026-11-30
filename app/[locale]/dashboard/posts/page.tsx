@@ -7,7 +7,6 @@ import {
   usePostsIndex,
 } from "@/lib/api/generated";
 import type { PostsIndexParams } from "@/lib/api/generated/models";
-import { useAccessToken } from "@/lib/auth/session";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
@@ -115,7 +114,6 @@ export default function PostsPage() {
   const formT = useTranslations("postForm");
   const common = useTranslations("dashboard");
   const locale = useLocale();
-  const accessToken = useAccessToken();
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState("");
@@ -128,20 +126,12 @@ export default function PostsPage() {
     ...(search ? { "filters[search]": search } : {}),
   };
   const postsQuery = usePostsIndex(params, {
-    fetch: accessToken
-      ? { headers: { Authorization: `Bearer ${accessToken}` } }
-      : undefined,
     query: {
-      enabled: Boolean(accessToken),
-      queryKey: [...getPostsIndexQueryKey(params), accessToken],
+      queryKey: getPostsIndexQueryKey(params),
       retry: false,
     },
   });
-  const deletePost = usePostsDelete({
-    fetch: accessToken
-      ? { headers: { Authorization: `Bearer ${accessToken}` } }
-      : undefined,
-  });
+  const deletePost = usePostsDelete();
   const currentPageItemCount =
     postsQuery.data?.status === 200 &&
     Array.isArray(postsQuery.data.data.data.items)

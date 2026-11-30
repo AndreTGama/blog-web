@@ -12,7 +12,6 @@ import {
   type StoreCategoryRequest,
   type StorePostRequest,
 } from "@/lib/api/generated/models";
-import { useAccessToken } from "@/lib/auth/session";
 import PostContentEditor from "@/components/dashboard/post-content-editor";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -80,13 +79,9 @@ function getResponseMessage(
 
 async function createPostWithImage(
   data: FormData,
-  accessToken: string | null,
 ): Promise<{ status: number; data: unknown }> {
   const response = await fetch(getPostsStoreUrl(), {
     method: "POST",
-    headers: accessToken
-      ? { Authorization: `Bearer ${accessToken}` }
-      : undefined,
     body: data,
   });
   const body = await response.text();
@@ -108,7 +103,6 @@ export default function PostCreateForm({
   const postAdmin = useTranslations("postAdmin");
   const router = useRouter();
   const queryClient = useQueryClient();
-  const accessToken = useAccessToken();
   const [title, setTitle] = useState("");
   const [excerpt, setExcerpt] = useState("");
   const [content, setContent] = useState("");
@@ -125,23 +119,15 @@ export default function PostCreateForm({
 
   const categoryParams = { limit: 100, page: 1 } as const;
   const categoriesQuery = useCategoriesIndex(categoryParams, {
-    fetch: accessToken
-      ? { headers: { Authorization: `Bearer ${accessToken}` } }
-      : undefined,
     query: {
-      enabled: Boolean(accessToken),
-      queryKey: [...getCategoriesIndexQueryKey(categoryParams), accessToken],
+      queryKey: getCategoriesIndexQueryKey(categoryParams),
       retry: false,
     },
   });
-  const createCategory = useCategoriesStore({
-    fetch: accessToken
-      ? { headers: { Authorization: "Bearer " + accessToken } }
-      : undefined,
-  });
+  const createCategory = useCategoriesStore();
 
   const createPost = useMutation({
-    mutationFn: (data: FormData) => createPostWithImage(data, accessToken),
+    mutationFn: createPostWithImage,
   });
 
   const categoriesResponse = categoriesQuery.data;

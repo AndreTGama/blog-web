@@ -2,7 +2,6 @@
 
 import { getCategoriesIndexQueryKey, useCategoriesStore } from "@/lib/api/generated";
 import type { StoreCategoryRequest } from "@/lib/api/generated/models";
-import { useAccessToken } from "@/lib/auth/session";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -13,13 +12,8 @@ export default function CategoryCreateForm() {
   const t = useTranslations("categoryAdmin");
   const router = useRouter();
   const queryClient = useQueryClient();
-  const accessToken = useAccessToken();
   const [name, setName] = useState("");
-  const createCategory = useCategoriesStore({
-    fetch: accessToken
-      ? { headers: { Authorization: `Bearer ${accessToken}` } }
-      : undefined,
-  });
+  const createCategory = useCategoriesStore();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
