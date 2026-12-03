@@ -10,6 +10,7 @@ import type { CategoriesIndexParams } from "@/lib/api/generated/models";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
+import { routes } from "@/i18n/routes";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import RowActions from "@/components/dashboard/row-actions";
@@ -230,7 +231,7 @@ export default function CategoriesPage() {
                   <td className="px-5 py-4">
                     <RowActions
                       label={category.name}
-                      editHref={`/dashboard/categories/${encodeURIComponent(category.id)}/edit`}
+                      editHref={routes.dashboardCategoryEdit(category.id)}
                       onDelete={() => handleDelete(category)}
                       deletePending={
                         deleteCategory.isPending &&

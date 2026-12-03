@@ -6,6 +6,7 @@ import PostContent from "@/components/home/post-content";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { routes } from "@/i18n/routes";
 import { useArticleLanguage } from "@/components/ui/article-language-context";
 import type { Locale } from "@/i18n/constants";
 import { formatDate } from "@/lib/utils/format";
@@ -76,7 +77,7 @@ export default function ArticleDetail({ slug }: { slug: string }) {
     <div className="min-h-screen bg-background text-foreground">
       <main className="mx-auto min-h-[70vh] w-full max-w-[1140px] px-5 pt-28 pb-10 sm:px-8 sm:pt-32 sm:pb-16">
         <Link
-          href="/"
+          href={routes.articles}
           className="inline-flex items-center gap-2 text-sm text-foreground/65 transition-colors hover:text-foreground"
         >
           <span aria-hidden="true">←</span>

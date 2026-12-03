@@ -10,6 +10,7 @@ import type { PostsIndexParams } from "@/lib/api/generated/models";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
+import { routes } from "@/i18n/routes";
 import { useState, type FormEvent } from "react";
 import { toast } from "react-toastify";
 import RowActions from "@/components/dashboard/row-actions";
@@ -320,8 +321,8 @@ export default function PostsPage() {
                   <td className="px-5 py-4">
                     <RowActions
                       label={post.title}
-                      editHref={`/dashboard/posts/${encodeURIComponent(post.id)}/edit`}
-                      previewHref={`/artigos/${encodeURIComponent(post.slug)}`}
+                      editHref={routes.dashboardPostEdit(post.id)}
+                      previewHref={routes.article(post.slug)}
                       onDelete={() => handleDelete(post)}
                       deletePending={
                         deletePost.isPending &&
@@ -335,7 +336,12 @@ export default function PostsPage() {
                       }
                     />
                     <Link
-                      href={`/dashboard/posts/new?translation_group_id=${encodeURIComponent(post.translationGroupId)}`}
+                      href={{
+                        pathname: routes.dashboardPostCreate,
+                        query: {
+                          translation_group_id: post.translationGroupId,
+                        },
+                      }}
                       locale={post.locale === "pt" ? "en" : "pt"}
                       className="mt-2 block text-xs text-foreground/60 underline underline-offset-2 hover:text-foreground"
                     >

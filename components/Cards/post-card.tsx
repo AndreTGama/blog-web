@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { routes } from "@/i18n/routes";
 
 import { PostCardProps } from "@/types/Post";
 
@@ -17,12 +18,16 @@ export default function PostCard({
   const t = useTranslations("posts");
 
   return (
-    <article className="group shadow-xl hover:shadow-xl/20 flex min-w-0 flex-col overflow-hidden rounded-2xl border border-foreground/10 bg-foreground/[0.025] transition-colors hover:bg-foreground/[0.05]">
+    <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-foreground/10 bg-foreground/[0.025] shadow-xl transition-colors hover:bg-foreground/[0.05] hover:shadow-xl/20">
       <Link
-        href={`/artigos/${encodeURIComponent(post.slug)}`}
+        href={routes.article(post.slug)}
         aria-label={post.title}
-        className="relative block aspect-[16/9] overflow-hidden bg-foreground/[0.07]"
+        className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
       >
+        <span className="sr-only">{post.title}</span>
+      </Link>
+
+      <div className="relative aspect-[16/9] overflow-hidden bg-foreground/[0.07]">
         {post.cover_image ? (
           <Image
             src={post.cover_image}
@@ -37,7 +42,7 @@ export default function PostCard({
             {"</>"}
           </div>
         )}
-      </Link>
+      </div>
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap gap-2">
@@ -47,20 +52,15 @@ export default function PostCard({
               type="button"
               aria-pressed={selectedCategories.includes(category.id)}
               onClick={() => onToggleCategory(category.id)}
-              className="rounded-full border border-foreground/10 px-2.5 py-1 text-xs text-foreground/65 transition-colors hover:border-foreground/30 hover:text-foreground"
+              className="relative z-20 rounded-full border border-foreground/10 px-2.5 py-1 text-xs text-foreground/65 transition-colors hover:border-foreground/30 hover:text-foreground"
             >
               {category.name}
             </button>
           ))}
         </div>
-        <Link
-          href={`/artigos/${encodeURIComponent(post.slug)}`}
-          className="flex flex-1 flex-col text-sm font-medium text-foreground/75 transition-colors hover:text-foreground"
-        >
+        <div className="flex flex-1 flex-col text-sm font-medium text-foreground/75 transition-colors group-hover:text-foreground">
           <h3 className="mt-4 text-lg font-semibold leading-snug tracking-tight">
-            <span
-              className="transition-colors hover:text-foreground/70 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
-            >
+            <span className="transition-colors group-hover:text-foreground/70">
               {post.title}
             </span>
           </h3>
@@ -74,7 +74,7 @@ export default function PostCard({
               {t("views", { count: post.views })}
             </span>
           </div>
-        </Link>
+        </div>
       </div>
     </article>
   );

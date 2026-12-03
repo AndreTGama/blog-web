@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { routes } from "@/i18n/routes";
 
 import PostCard from "@/components/cards/post-card";
 import { CategoryProps } from "@/types/Category";
@@ -11,11 +13,16 @@ import { PostProps, PostsListProps } from "@/types/Post";
 import PostsNotFound from "./post-not-found";
 import PostsPagination from "./posts-pagination";
 import { getPostsIndexQueryKey, usePostsIndex } from "@/lib/api/generated";
+import type { PostsIndexParams } from "@/lib/api/generated/models/postsIndexParams";
 import { isRecord } from "@/lib/utils/is-record";
 import { readItems } from "@/lib/utils/read-items";
 
 const CONTENT_LIMIT = 12;
-const API_PAGE_SIZE = 100;
+
+type PublicPostsIndexParams = PostsIndexParams & {
+  "filters[status]": "published";
+  "filters[category_ids]"?: string;
+};
 
 function parseCategory(item: unknown): CategoryProps | null {
   if (
@@ -39,7 +46,6 @@ function parsePost(item: unknown): PostProps | null {
     typeof item.title !== "string" ||
     typeof item.slug !== "string" ||
     typeof item.excerpt !== "string" ||
-    typeof item.content !== "string" ||
     typeof item.status !== "string" ||
     typeof item.views !== "number" ||
     (item.cover_image !== null && typeof item.cover_image !== "string") ||
@@ -80,7 +86,6 @@ function parsePost(item: unknown): PostProps | null {
     title: item.title,
     slug: item.slug,
     excerpt: item.excerpt,
-    content: item.content,
     status: item.status,
     views: item.views,
     cover_image: item.cover_image,
@@ -101,12 +106,19 @@ export default function PostsList({
 }: PostsListProps) {
   const locale = useLocale();
   const t = useTranslations("posts");
-  const postsParams = {
-    limit: API_PAGE_SIZE,
-    page: 1,
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const postsParams: PublicPostsIndexParams = {
+    limit: itemsPerPage,
+    page,
     order_by: "created_at" as const,
     order_direction: "desc" as const,
     "filters[locale]": locale,
+    "filters[status]": "published",
+    ...(selectedCategories.length > 0
+      ? { "filters[category_ids]": selectedCategories.join(",") }
+      : {}),
+    ...(search.length > 0 ? { "filters[search]": search } : {}),
   };
 
   const postsQuery = usePostsIndex(postsParams, {
@@ -120,39 +132,35 @@ export default function PostsList({
     postsQuery.data?.status === 200 ? postsQuery.data.data.data : null;
   const posts =
     postPayload === null ? null : readItems(postPayload.items, parsePost);
-
-  const publishedPosts = useMemo(
-    () =>
-      (posts ?? []).filter((post) => post.status.toLowerCase() === "published"),
-    [posts],
-  );
-
-  const filteredPosts = useMemo(
-    () =>
-      selectedCategories.length > 0
-        ? publishedPosts.filter((post) =>
-            selectedCategories.some((categoryId) =>
-              post.categories?.some((category) => category.id === categoryId),
-            ),
-          )
-        : publishedPosts,
-    [publishedPosts, selectedCategories],
-  );
-
-  const pageCount = Math.max(
-    1,
-    Math.ceil(filteredPosts.length / itemsPerPage),
-  );
-  const currentPage = Math.min(page, pageCount);
-  const pagePosts = filteredPosts.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage,
-  );
+  const serverCurrentPage = Number(postPayload?.pagination.current_page ?? page);
+  const pageCount = Number(postPayload?.pagination.last_page ?? 1);
+  const articleCount = Number(postPayload?.pagination.total ?? 0);
+  const paginationIsValid =
+    Number.isSafeInteger(serverCurrentPage) &&
+    serverCurrentPage >= 1 &&
+    Number.isSafeInteger(pageCount) &&
+    pageCount >= 1 &&
+    Number.isSafeInteger(articleCount) &&
+    articleCount >= 0;
+  const currentPage = Math.min(serverCurrentPage, pageCount);
+  const pagePosts = posts ?? [];
 
   const postsError =
     postsQuery.isError ||
     (postsQuery.data !== undefined && postsQuery.data.status !== 200) ||
-    (postPayload !== null && posts === null);
+    (postPayload !== null && (posts === null || !paginationIsValid));
+
+  useEffect(() => {
+    if (!postsQuery.isPending && !postsError && page > pageCount) {
+      onPageChange(pageCount);
+    }
+  }, [onPageChange, page, pageCount, postsError, postsQuery.isPending]);
+
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSearch(searchInput.trim());
+    onPageChange(1);
+  }
 
   return (
     <section aria-labelledby="content-heading" className="min-w-0">
@@ -170,12 +178,12 @@ export default function PostsList({
         <div className="flex items-center gap-4">
           {!postsError && !postsQuery.isPending && (
             <p className="text-sm text-foreground/55">
-              {t("articleCount", { count: filteredPosts.length })}
+              {t("articleCount", { count: articleCount })}
             </p>
           )}
           {showAllLink && (
             <Link
-              href="/artigos"
+              href={routes.articles}
               className="text-sm font-medium text-foreground/75 underline decoration-foreground/25 underline-offset-4 transition-colors hover:text-foreground"
             >
               {t("viewAll")}
@@ -183,6 +191,30 @@ export default function PostsList({
           )}
         </div>
       </div>
+
+      <form
+        onSubmit={handleSearch}
+        className="mt-6 flex w-full max-w-2xl flex-col gap-3 sm:flex-row"
+      >
+        <label htmlFor="posts-search" className="sr-only">
+          {t("searchLabel")}
+        </label>
+        <input
+          id="posts-search"
+          type="search"
+          maxLength={255}
+          value={searchInput}
+          onChange={(event) => setSearchInput(event.target.value)}
+          placeholder={t("searchPlaceholder")}
+          className="min-w-0 flex-1 rounded-xl border border-foreground/15 bg-background px-4 py-3 text-sm outline-none transition-colors placeholder:text-foreground/45 focus:border-foreground/40"
+        />
+        <button
+          type="submit"
+          className="rounded-xl border border-foreground/15 px-5 py-3 text-sm font-medium transition-colors hover:bg-foreground/5"
+        >
+          {t("searchButton")}
+        </button>
+      </form>
 
       {postsQuery.isPending && (
         <div className="grid gap-5 pt-6 sm:grid-cols-2 xl:grid-cols-3">

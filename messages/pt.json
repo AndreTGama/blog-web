@@ -55,11 +55,14 @@
     "selectedCategories": "{count} categoria(s) selecionada(s)",
     "articleCount": "{count, plural, one {# artigo} other {# artigos}}",
     "viewAll": "Ver todos",
+    "searchLabel": "Pesquisar artigos",
+    "searchPlaceholder": "Buscar por título, conteúdo ou categoria",
+    "searchButton": "Buscar",
     "loading": "Carregando artigos...",
     "loadError": "Não foi possível carregar os artigos",
     "loadErrorDescription": "Verifique se a API está disponível e tente novamente.",
-    "emptyTitle": "Ainda não há conteúdos nesta categoria.",
-    "emptyDescription": "Escolha outra categoria para ver mais artigos.",
+    "emptyTitle": "Nenhum artigo encontrado.",
+    "emptyDescription": "Tente outra busca ou ajuste os filtros para ver mais artigos.",
     "views": "{count} visualizações"
   },
   "pagination": {

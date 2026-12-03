@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { routes } from "@/i18n/routes";
 
 export default function DashboardPage() {
   const t = useTranslations("dashboardHome");
@@ -17,18 +18,18 @@ export default function DashboardPage() {
       </header>
 
       <section className="mt-8 grid gap-4 sm:grid-cols-2">
-        {[
+        {([
           {
             title: t("posts"),
             description: t("postsDescription"),
-            href: "/dashboard/posts",
+            href: routes.dashboardPosts,
           },
           {
             title: t("categories"),
             description: t("categoriesDescription"),
-            href: "/dashboard/categories",
+            href: routes.dashboardCategories,
           },
-        ].map((section) => (
+        ] as const).map((section) => (
           <Link
             key={section.title}
             href={section.href}

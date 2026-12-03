@@ -7,7 +7,6 @@ export type PostProps = {
   title: string;
   slug: string;
   excerpt: string;
-  content: string;
   status: string;
   views: number;
   cover_image: string | null;

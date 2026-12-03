@@ -55,11 +55,14 @@
     "selectedCategories": "{count} selected categories",
     "articleCount": "{count, plural, one {# article} other {# articles}}",
     "viewAll": "View all",
+    "searchLabel": "Search articles",
+    "searchPlaceholder": "Search by title, content, or category",
+    "searchButton": "Search",
     "loading": "Loading articles...",
     "loadError": "Could not load articles",
     "loadErrorDescription": "Check whether the API is available and try again.",
-    "emptyTitle": "There are no articles in this category yet.",
-    "emptyDescription": "Choose another category to see more articles.",
+    "emptyTitle": "No articles found.",
+    "emptyDescription": "Try another search or adjust the filters to find more articles.",
     "views": "{count} views"
   },
   "pagination": {

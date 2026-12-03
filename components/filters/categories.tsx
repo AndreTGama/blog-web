@@ -86,7 +86,7 @@ export default function CategoriesFilter({
   return (
     <aside
       aria-label={t("filterLabel")}
-      className="lg:sticky lg:top-8 lg:self-start"
+      className="min-w-0 lg:sticky lg:top-8 lg:self-start"
     >
       <h2 className="text-sm font-semibold uppercase tracking-[0.16em]">{t("heading")}</h2>
       <label htmlFor="category-search" className="sr-only">{t("searchLabel")}</label>
@@ -99,7 +99,7 @@ export default function CategoriesFilter({
         className="mt-4 w-full rounded-lg border border-foreground/15 bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-foreground/45 focus:border-foreground/45 focus:outline-none"
       />
 
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible">
+      <div className="mt-4 flex w-full min-w-0 gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible">
         <button
           type="button"
           aria-pressed={selectedCategories.length === 0}

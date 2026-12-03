@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { ComponentProps } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
+type PreviewHref = ComponentProps<typeof Link>["href"];
+
 type RowActionsProps = {
   label: string;
-  editHref: string;
-  previewHref?: string;
+  editHref: PreviewHref;
+  previewHref?: PreviewHref;
   onDelete: () => void;
   deletePending: boolean;
   deleteLabel: string;

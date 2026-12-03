@@ -1,7 +1,9 @@
 "use client";
 
+import { useParams } from "next/navigation";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { locales, type Locale } from "@/i18n/constants";
+import { routes } from "@/i18n/routes";
 import { useArticleLanguage } from "@/components/ui/article-language-context";
 
 export default function LanguageSwitcher({
@@ -15,8 +17,9 @@ export default function LanguageSwitcher({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const params = useParams<{ id?: string }>();
   const { articleSlugs } = useArticleLanguage();
-  const isArticlePath = /^\/artigos\/[^/]+$/.test(pathname);
+  const isArticlePath = pathname === "/artigos/[slug]";
   const availableLocales = isArticlePath
     ? locales.filter((nextLocale) => articleSlugs?.[nextLocale])
     : locales;
@@ -30,14 +33,41 @@ export default function LanguageSwitcher({
           type="button"
           lang={nextLocale}
           aria-current={locale === nextLocale ? "true" : undefined}
-          onClick={() =>
-            router.replace(
-              isArticlePath
-                ? `/artigos/${articleSlugs?.[nextLocale]}`
-                : pathname,
-              { locale: nextLocale, scroll: false },
-            )
-          }
+          onClick={() => {
+            if (isArticlePath) {
+              const slug = articleSlugs?.[nextLocale];
+              if (!slug) return;
+
+              router.replace(routes.article(slug), {
+                locale: nextLocale,
+                scroll: false,
+              });
+              return;
+            }
+
+            if (pathname === "/dashboard/categories/[id]/edit") {
+              if (!params.id) return;
+              router.replace(routes.dashboardCategoryEdit(params.id), {
+                locale: nextLocale,
+                scroll: false,
+              });
+              return;
+            }
+
+            if (pathname === "/dashboard/posts/[id]/edit") {
+              if (!params.id) return;
+              router.replace(routes.dashboardPostEdit(params.id), {
+                locale: nextLocale,
+                scroll: false,
+              });
+              return;
+            }
+
+            router.replace(pathname, {
+              locale: nextLocale,
+              scroll: false,
+            });
+          }}
           className={`rounded-full px-2.5 py-1 text-xs transition-colors ${
             locale === nextLocale
               ? "bg-foreground/10 font-semibold text-foreground"

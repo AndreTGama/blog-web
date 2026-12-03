@@ -1,11 +1,12 @@
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import type { ComponentProps } from "react";
 
 type DashboardSectionProps = {
   title: string;
   description: string;
   actionLabel: string;
-  actionHref: string;
+  actionHref: ComponentProps<typeof Link>["href"];
 };
 
 export default function DashboardSection({

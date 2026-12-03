@@ -386,7 +386,12 @@ export default function PostEditForm({ postId }: { postId: string }) {
             {t("back")}
           </Link>
           <Link
-            href={`/dashboard/posts/new?translation_group_id=${encodeURIComponent(post.translation_group_id)}`}
+            href={{
+              pathname: "/dashboard/posts/new",
+              query: {
+                translation_group_id: post.translation_group_id,
+              },
+            }}
             locale={post.locale === "pt" ? "en" : "pt"}
             className="text-sm text-foreground/70 underline-offset-4 hover:text-foreground hover:underline"
           >

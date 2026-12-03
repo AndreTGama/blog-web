@@ -9,6 +9,7 @@ import { useLocale, useTranslations } from "next-intl";
 import LanguageSwitcher from "@/components/ui/language-switcher";
 import ThemeToggle from "@/components/ui/theme-toggle";
 import { usePathname, useRouter, Link } from "@/i18n/navigation";
+import { routes } from "@/i18n/routes";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -46,21 +47,21 @@ export default function DashboardShell({ children }: DashboardShellProps) {
   const menuGroups = [
     {
       label: t("posts"),
-      basePath: "/dashboard/posts",
+      basePath: routes.dashboardPosts,
       items: [
-        { label: t("list"), href: "/dashboard/posts" },
-        { label: t("create"), href: "/dashboard/posts/new" },
+        { label: t("list"), href: routes.dashboardPosts },
+        { label: t("create"), href: routes.dashboardPostCreate },
       ],
     },
     {
       label: t("categories"),
-      basePath: "/dashboard/categories",
+      basePath: routes.dashboardCategories,
       items: [
-        { label: t("list"), href: "/dashboard/categories" },
-        { label: t("create"), href: "/dashboard/categories/new" },
+        { label: t("list"), href: routes.dashboardCategories },
+        { label: t("create"), href: routes.dashboardCategoryCreate },
       ],
     },
-  ];
+  ] as const;
 
   useEffect(() => {
     if (authResponse?.status === 401) {
