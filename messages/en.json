@@ -7,7 +7,7 @@
     "label": "Main navigation",
     "home": "My Blog - home",
     "brand": "My Blog",
-    "content": "Articles",
+    "articles": "Articles",
     "switchLanguage": "Change language",
     "portuguese": "Portuguese",
     "english": "English"
@@ -20,13 +20,13 @@
   "home": {
     "eyebrow": "Software engineering, no shortcuts",
     "title": "Ideas, patterns, and code to build better.",
-    "description": "Content about architecture, design patterns, and software development, with practical examples you can take from reading to code.",
+    "description": "Articles about architecture, design patterns, and software development, with practical examples you can take from reading to code.",
     "action": "Explore articles"
   },
   "archive": {
     "eyebrow": "Library",
     "title": "All articles",
-    "description": "Explore content about technology, architecture, and software development.",
+    "description": "Explore articles about technology, architecture, and software development.",
     "action": "Browse articles",
     "heading": "Articles"
   },
@@ -39,7 +39,7 @@
     "github": "GitHub (opens in a new tab)"
   },
   "categories": {
-    "filterLabel": "Content filters",
+    "filterLabel": "Article filters",
     "heading": "Categories",
     "searchLabel": "Search categories",
     "searchPlaceholder": "Search categories",
@@ -86,7 +86,7 @@
     "apiStatus": "The API returned HTTP {status}.",
     "unavailable": "Article unavailable",
     "unpublished": "This article has not been published yet.",
-    "preview": "Preview: this post is not published. Only authorized users can view this content.",
+    "preview": "Preview: this article is unpublished. Only authorized users can view it.",
     "views": "{count} views",
     "loading": "Loading article..."
   },

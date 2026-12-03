@@ -3,9 +3,11 @@ import { Suspense } from "react";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { Link } from "@/i18n/navigation";
 import LanguageSwitcher from "@/components/ui/language-switcher";
 import ThemeToggle from "@/components/ui/theme-toggle";
 import { locales, type Locale } from "@/i18n/constants";
+import { routes } from "@/i18n/routes";
 
 export default async function Navbar({ locale }: { locale: Locale }) {
   if (!hasLocale(locales, locale)) notFound();
@@ -37,12 +39,12 @@ export default async function Navbar({ locale }: { locale: Locale }) {
           </span>
         </a>
         <div className="flex items-center gap-4">
-          <a
-            href={`${localePrefix}/#conteudos`}
+          <Link
+            href={routes.articles}
             className="hidden text-sm text-foreground/70 transition-colors hover:text-foreground sm:inline"
           >
-            {t("content")}
-          </a>
+            {t("articles")}
+          </Link>
           <Suspense fallback={<span aria-hidden="true" className="h-7 w-16" />}>
             <LanguageSwitcher
               locale={locale}

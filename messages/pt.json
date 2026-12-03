@@ -7,7 +7,7 @@
     "label": "Navegação principal",
     "home": "Meu Blog - início",
     "brand": "Meu Blog",
-    "content": "Conteúdos",
+    "articles": "Artigos",
     "switchLanguage": "Mudar idioma",
     "portuguese": "Português",
     "english": "Inglês"
@@ -20,13 +20,13 @@
   "home": {
     "eyebrow": "Engenharia de software, sem atalhos",
     "title": "Ideias, padrões e código para construir melhor.",
-    "description": "Conteúdos sobre arquitetura, padrões de projeto e desenvolvimento, com exemplos práticos para levar da leitura ao código.",
-    "action": "Explorar conteúdos"
+    "description": "Artigos sobre arquitetura, padrões de projeto e desenvolvimento, com exemplos práticos para levar da leitura ao código.",
+    "action": "Explorar artigos"
   },
   "archive": {
     "eyebrow": "Biblioteca",
     "title": "Todos os artigos",
-    "description": "Explore conteúdos sobre tecnologia, arquitetura e desenvolvimento.",
+    "description": "Explore artigos sobre tecnologia, arquitetura e desenvolvimento.",
     "action": "Explorar artigos",
     "heading": "Artigos"
   },
@@ -39,7 +39,7 @@
     "github": "GitHub (abre em uma nova aba)"
   },
   "categories": {
-    "filterLabel": "Filtros de conteúdo",
+    "filterLabel": "Filtros de artigos",
     "heading": "Categorias",
     "searchLabel": "Pesquisar categorias",
     "searchPlaceholder": "Pesquisar categoria",
@@ -51,7 +51,7 @@
   },
   "posts": {
     "library": "Biblioteca",
-    "recent": "Últimos conteúdos",
+    "recent": "Últimos artigos",
     "selectedCategories": "{count} categoria(s) selecionada(s)",
     "articleCount": "{count, plural, one {# artigo} other {# artigos}}",
     "viewAll": "Ver todos",
@@ -66,7 +66,7 @@
     "views": "{count} visualizações"
   },
   "pagination": {
-    "label": "Paginação dos conteúdos",
+    "label": "Paginação dos artigos",
     "previous": "Anterior",
     "next": "Próxima",
     "page": "{current} / {total}"
@@ -85,8 +85,8 @@
     "loadErrorDescription": "Verifique se a API está disponível e tente novamente.",
     "apiStatus": "A API retornou HTTP {status}.",
     "unavailable": "Artigo indisponível",
-    "unpublished": "Este conteúdo ainda não foi publicado.",
-    "preview": "Pré-visualização: este post não está publicado. Apenas usuários autorizados podem visualizar este conteúdo.",
+    "unpublished": "Este artigo ainda não foi publicado.",
+    "preview": "Pré-visualização: este artigo não está publicado. Apenas usuários autorizados podem visualizá-lo.",
     "views": "{count} visualizações",
     "loading": "Carregando artigo..."
   },
