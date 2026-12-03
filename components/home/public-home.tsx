@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import CategoriesFilter from "@/components/filters/categories";
 import HeaderMain from "@/components/headers/header-main";
 import PostsList from "@/components/posts/posts-list";
 
@@ -15,11 +14,6 @@ export default function PublicHome() {
         ? selected.filter((id) => id !== categoryId)
         : [...selected, categoryId],
     );
-    setPage(1);
-  }
-
-  function clearCategories() {
-    setSelectedCategories([]);
     setPage(1);
   }
 
@@ -37,7 +31,9 @@ export default function PublicHome() {
             page={page}
             onPageChange={setPage}
             showAllLink
+            showSearch={false}
             itemsPerPage={3}
+            maxItems={12}
           />
         </div>
       </main>

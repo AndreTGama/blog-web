@@ -102,15 +102,19 @@ export default function PostsList({
   onPageChange,
   heading,
   itemsPerPage = CONTENT_LIMIT,
+  maxItems,
   showAllLink = false,
+  showSearch = true,
 }: PostsListProps) {
   const locale = useLocale();
   const t = useTranslations("posts");
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
+  const requestLimit = maxItems ?? itemsPerPage;
+  const requestPage = maxItems === undefined ? page : 1;
   const postsParams: PublicPostsIndexParams = {
-    limit: itemsPerPage,
-    page,
+    limit: requestLimit,
+    page: requestPage,
     order_by: "created_at" as const,
     order_direction: "desc" as const,
     "filters[locale]": locale,
@@ -133,17 +137,33 @@ export default function PostsList({
   const posts =
     postPayload === null ? null : readItems(postPayload.items, parsePost);
   const serverCurrentPage = Number(postPayload?.pagination.current_page ?? page);
-  const pageCount = Number(postPayload?.pagination.last_page ?? 1);
+  const serverPageCount = Number(postPayload?.pagination.last_page ?? 1);
   const articleCount = Number(postPayload?.pagination.total ?? 0);
+  const displayedArticleCount =
+    maxItems === undefined ? articleCount : Math.min(articleCount, maxItems);
+  const pageCount =
+    maxItems === undefined
+      ? serverPageCount
+      : Math.max(1, Math.ceil(displayedArticleCount / itemsPerPage));
   const paginationIsValid =
     Number.isSafeInteger(serverCurrentPage) &&
     serverCurrentPage >= 1 &&
-    Number.isSafeInteger(pageCount) &&
-    pageCount >= 1 &&
+    Number.isSafeInteger(serverPageCount) &&
+    serverPageCount >= 1 &&
     Number.isSafeInteger(articleCount) &&
     articleCount >= 0;
-  const currentPage = Math.min(serverCurrentPage, pageCount);
-  const pagePosts = posts ?? [];
+  const currentPage = Math.min(
+    maxItems === undefined ? serverCurrentPage : page,
+    pageCount,
+  );
+  const allPosts = posts ?? [];
+  const pagePosts =
+    maxItems === undefined
+      ? allPosts
+      : allPosts.slice(
+          (currentPage - 1) * itemsPerPage,
+          currentPage * itemsPerPage,
+        );
 
   const postsError =
     postsQuery.isError ||
@@ -164,57 +184,73 @@ export default function PostsList({
 
   return (
     <section aria-labelledby="content-heading" className="min-w-0">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-foreground/10 pb-5">
+      <div
+        className={
+          showAllLink
+            ? "flex items-center justify-between gap-4 pb-2 sm:pb-3"
+            : "flex flex-wrap items-end justify-between gap-4 border-b border-foreground/10 pb-5"
+        }
+      >
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-foreground/50">
-            {t("library")}
-          </p>
-          <h2 id="content-heading" className="mt-2 text-2xl font-semibold">
+          {!showAllLink && (
+            <p className="text-xs font-medium uppercase tracking-[0.18em] text-foreground/50">
+              {t("library")}
+            </p>
+          )}
+          <h2
+            id="content-heading"
+            className={
+              showAllLink
+                ? "text-3xl font-bold tracking-tight"
+                : "mt-2 text-2xl font-semibold"
+            }
+          >
             {selectedCategories.length > 0
               ? t("selectedCategories", { count: selectedCategories.length })
               : heading ?? t("recent")}
           </h2>
-        </div>
-        <div className="flex items-center gap-4">
-          {!postsError && !postsQuery.isPending && (
-            <p className="text-sm text-foreground/55">
-              {t("articleCount", { count: articleCount })}
-            </p>
-          )}
           {showAllLink && (
             <Link
               href={routes.articles}
-              className="text-sm font-medium text-foreground/75 underline decoration-foreground/25 underline-offset-4 transition-colors hover:text-foreground"
+              className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-foreground/55 transition-colors hover:text-foreground"
             >
               {t("viewAll")}
+              <span aria-hidden="true">&gt;</span>
             </Link>
           )}
         </div>
+        {!showAllLink && !postsError && !postsQuery.isPending && (
+          <p className="text-sm text-foreground/55">
+            {t("articleCount", { count: displayedArticleCount })}
+          </p>
+        )}
       </div>
 
-      <form
-        onSubmit={handleSearch}
-        className="mt-6 flex w-full max-w-2xl flex-col gap-3 sm:flex-row"
-      >
-        <label htmlFor="posts-search" className="sr-only">
-          {t("searchLabel")}
-        </label>
-        <input
-          id="posts-search"
-          type="search"
-          maxLength={255}
-          value={searchInput}
-          onChange={(event) => setSearchInput(event.target.value)}
-          placeholder={t("searchPlaceholder")}
-          className="min-w-0 flex-1 rounded-xl border border-foreground/15 bg-background px-4 py-3 text-sm outline-none transition-colors placeholder:text-foreground/45 focus:border-foreground/40"
-        />
-        <button
-          type="submit"
-          className="rounded-xl border border-foreground/15 px-5 py-3 text-sm font-medium transition-colors hover:bg-foreground/5"
+      {showSearch && (
+        <form
+          onSubmit={handleSearch}
+          className="mt-6 flex w-full max-w-2xl flex-col gap-3 sm:flex-row"
         >
-          {t("searchButton")}
-        </button>
-      </form>
+          <label htmlFor="posts-search" className="sr-only">
+            {t("searchLabel")}
+          </label>
+          <input
+            id="posts-search"
+            type="search"
+            maxLength={255}
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder={t("searchPlaceholder")}
+            className="min-w-0 flex-1 rounded-xl border border-foreground/15 bg-background px-4 py-3 text-sm outline-none transition-colors placeholder:text-foreground/45 focus:border-foreground/40"
+          />
+          <button
+            type="submit"
+            className="rounded-xl border border-foreground/15 px-5 py-3 text-sm font-medium transition-colors hover:bg-foreground/5"
+          >
+            {t("searchButton")}
+          </button>
+        </form>
+      )}
 
       {postsQuery.isPending && (
         <div className="grid gap-5 pt-6 sm:grid-cols-2 xl:grid-cols-3">
@@ -255,11 +291,19 @@ export default function PostsList({
         </div>
       )}
 
-      {!postsQuery.isPending && !postsError && (
+      {!showAllLink && !postsQuery.isPending && !postsError && (
         <PostsPagination
           currentPage={currentPage}
           pageCount={pageCount}
           onPageChange={onPageChange}
+        />
+      )}
+      {showAllLink && !postsQuery.isPending && !postsError && (
+        <PostsPagination
+          currentPage={currentPage}
+          pageCount={pageCount}
+          onPageChange={onPageChange}
+          variant="arrows"
         />
       )}
     </section>

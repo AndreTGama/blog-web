@@ -28,5 +28,7 @@ export type PostsListProps = {
   onPageChange: (page: number) => void;
   heading?: string;
   itemsPerPage?: number;
+  maxItems?: number;
   showAllLink?: boolean;
+  showSearch?: boolean;
 };
