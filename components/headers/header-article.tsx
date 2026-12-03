@@ -1,5 +1,5 @@
 import HeaderHero from "@/components/headers/header-hero";
-import { HeaderArticleProps } from "@/types/Headers";
+import type { HeaderContentProps } from "@/types/Headers";
 import { useTranslations } from "next-intl";
 
 export default function HeaderArticle({
@@ -7,7 +7,7 @@ export default function HeaderArticle({
   title,
   description,
   action,
-}: HeaderArticleProps) {
+}: HeaderContentProps) {
   const t = useTranslations("archive");
 
   return (
@@ -16,8 +16,8 @@ export default function HeaderArticle({
       title={title ?? t("title")}
       description={description ?? t("description")}
       backgroundImage="/img/horizontal.png"
-      headerClassName="flex h-[22rem] items-center overflow-hidden bg-cover bg-center bg-no-repeat sm:h-[26rem]"
-      contentClassName="mx-auto w-full max-w-[1140px] px-5 pt-18 sm:px-8"
+      headerClassName="h-[22rem] sm:h-[26rem]"
+      contentClassName="pt-18"
       action={action}
     />
   );

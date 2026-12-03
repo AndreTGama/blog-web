@@ -16,9 +16,6 @@ export type HeaderHeroProps = {
   description: string;
   backgroundImage: string;
   headerClassName: string;
-  contentClassName: string;
+  contentClassName?: string;
   action?: HeaderAction;
 };
-
-export type HeaderArticleProps = HeaderContentProps;
-export type HeaderMainProps = HeaderContentProps;
