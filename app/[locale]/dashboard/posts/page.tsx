@@ -3,10 +3,15 @@
 import {
   getPostsIndexQueryKey,
   getPostsShowQueryKey,
+  getPostsTrashQueryKey,
   usePostsDelete,
+  usePostsDestroy,
   usePostsIndex,
+  usePostsRestore,
+  usePostsTrash,
 } from "@/lib/api/generated";
 import type { PostsIndexParams } from "@/lib/api/generated/models";
+import type { PostsTrashParams } from "@/lib/api/generated/models/postsTrashParams";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
@@ -26,7 +31,20 @@ type PostRow = {
   categories: string[];
   publishedAt: string | null;
   createdAt: string | null;
+  deletedAt: string | null;
 };
+
+type PostsView = "all" | "archived" | "draft" | "trash";
+
+const viewTabs: {
+  id: PostsView;
+  label: "viewAll" | "viewArchived" | "viewDraft" | "viewTrash";
+}[] = [
+  { id: "all", label: "viewAll" },
+  { id: "archived", label: "viewArchived" },
+  { id: "draft", label: "viewDraft" },
+  { id: "trash", label: "viewTrash" },
+];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -44,7 +62,8 @@ function readPosts(items: unknown): PostRow[] | null {
       typeof item.translation_group_id !== "string" ||
       typeof item.title !== "string" ||
       typeof item.slug !== "string" ||
-      typeof item.status !== "string"
+      typeof item.status !== "string" ||
+      (item.deleted_at !== null && typeof item.deleted_at !== "string")
     ) {
       return null;
     }
@@ -69,6 +88,7 @@ function readPosts(items: unknown): PostRow[] | null {
       publishedAt:
         typeof item.published_at === "string" ? item.published_at : null,
       createdAt: typeof item.created_at === "string" ? item.created_at : null,
+      deletedAt: item.deleted_at,
     });
   }
 
@@ -117,6 +137,7 @@ export default function PostsPage() {
   const locale = useLocale();
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
+  const [view, setView] = useState<PostsView>("all");
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const params: PostsIndexParams = {
@@ -124,19 +145,40 @@ export default function PostsPage() {
     page,
     order_by: "created_at",
     order_direction: "desc",
+    ...(view === "archived" || view === "draft"
+      ? { "filters[status]": view }
+      : {}),
     ...(search ? { "filters[search]": search } : {}),
   };
   const postsQuery = usePostsIndex(params, {
     query: {
       queryKey: getPostsIndexQueryKey(params),
       retry: false,
+      enabled: view !== "trash",
     },
   });
+  const trashParams: PostsTrashParams = {
+    limit: 15,
+    page,
+    order_by: "created_at",
+    order_direction: "desc",
+    ...(search ? { "filters[search]": search } : {}),
+  };
+  const trashQuery = usePostsTrash(trashParams, {
+    query: {
+      queryKey: getPostsTrashQueryKey(trashParams),
+      retry: false,
+      enabled: view === "trash",
+    },
+  });
+  const activeQuery = view === "trash" ? trashQuery : postsQuery;
   const deletePost = usePostsDelete();
+  const restorePost = usePostsRestore();
+  const destroyPost = usePostsDestroy();
   const currentPageItemCount =
-    postsQuery.data?.status === 200 &&
-    Array.isArray(postsQuery.data.data.data.items)
-      ? postsQuery.data.data.data.items.length
+    activeQuery.data?.status === 200 &&
+    Array.isArray(activeQuery.data.data.data.items)
+      ? activeQuery.data.data.data.items.length
       : 0;
 
   function handleDelete(post: PostRow) {
@@ -165,6 +207,9 @@ export default function PostsPage() {
             queryKey: getPostsIndexQueryKey(),
           });
           void queryClient.invalidateQueries({
+            queryKey: getPostsTrashQueryKey(),
+          });
+          void queryClient.invalidateQueries({
             queryKey: getPostsShowQueryKey(post.id),
           });
           if (currentPageItemCount === 1 && page > 1) {
@@ -182,17 +227,93 @@ export default function PostsPage() {
     );
   }
 
+  function handleRestore(post: PostRow) {
+    restorePost.mutate(
+      { postResource: post.id },
+      {
+        onSuccess: (response) => {
+          if (response.status !== 200) {
+            toast.error(t("restoreError", { status: response.status }));
+            return;
+          }
+
+          toast.success(t("restoreSuccess"));
+          void queryClient.invalidateQueries({
+            queryKey: getPostsIndexQueryKey(),
+          });
+          void queryClient.invalidateQueries({
+            queryKey: getPostsTrashQueryKey(),
+          });
+          void queryClient.invalidateQueries({
+            queryKey: getPostsShowQueryKey(post.id),
+          });
+          if (currentPageItemCount === 1 && page > 1) {
+            setPage((current) => current - 1);
+          }
+        },
+        onError: (error) => {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : t("restoreConnectionError"),
+          );
+        },
+      },
+    );
+  }
+
+  function handleDestroy(post: PostRow) {
+    if (!window.confirm(t("confirmDestroy", { title: post.title }))) {
+      return;
+    }
+
+    destroyPost.mutate(
+      { postResource: post.id },
+      {
+        onSuccess: (response) => {
+          if (response.status !== 200) {
+            toast.error(t("destroyError", { status: response.status }));
+            return;
+          }
+
+          toast.success(t("destroySuccess"));
+          void queryClient.invalidateQueries({
+            queryKey: getPostsTrashQueryKey(),
+          });
+          void queryClient.invalidateQueries({
+            queryKey: getPostsShowQueryKey(post.id),
+          });
+          if (currentPageItemCount === 1 && page > 1) {
+            setPage((current) => current - 1);
+          }
+        },
+        onError: (error) => {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : t("destroyConnectionError"),
+          );
+        },
+      },
+    );
+  }
+
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPage(1);
     setSearch(searchInput.trim());
   }
 
-  if (postsQuery.isPending) {
+  function handleViewChange(nextView: PostsView) {
+    setPage(1);
+    setView(nextView);
+  }
+
+  if (activeQuery.isPending) {
     return <p className="text-foreground/70">{t("loading")}</p>;
   }
 
-  if (postsQuery.isError) {
+  if (activeQuery.isError) {
     return (
       <section className="mx-auto max-w-5xl rounded-lg border border-foreground/10 bg-foreground/[0.04] p-6">
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
@@ -201,7 +322,7 @@ export default function PostsPage() {
         </p>
         <button
           type="button"
-          onClick={() => void postsQuery.refetch()}
+          onClick={() => void activeQuery.refetch()}
           className="mt-4 rounded-md bg-foreground px-4 py-2 text-sm font-semibold text-background"
         >
           {t("retry")}
@@ -210,7 +331,7 @@ export default function PostsPage() {
     );
   }
 
-  const response = postsQuery.data;
+  const response = activeQuery.data;
   if (response.status !== 200) {
     return (
       <p role="alert" className="text-foreground/70">
@@ -220,7 +341,10 @@ export default function PostsPage() {
   }
 
   const payload = response.data.data;
-  const posts = readPosts(payload.items);
+  const parsedPosts = readPosts(payload.items);
+  const posts =
+    parsedPosts?.filter((post) => view !== "trash" || post.deletedAt !== null) ??
+    null;
   const currentPage = Number(payload.pagination.current_page);
   const lastPage = Number(payload.pagination.last_page);
   const total = Number(payload.pagination.total);
@@ -254,6 +378,30 @@ export default function PostsPage() {
         </Link>
       </header>
 
+      <nav
+        aria-label={t("viewsTabs")}
+        role="tablist"
+        className="mt-6 flex flex-wrap gap-2 border-b border-foreground/10"
+      >
+        {viewTabs.map((tab) => (
+          <button
+            key={tab.id}
+            id={`posts-tab-${tab.id}`}
+            type="button"
+            role="tab"
+            aria-selected={view === tab.id}
+            onClick={() => handleViewChange(tab.id)}
+            className={`border-b-2 px-4 py-2 text-sm font-medium transition-colors ${
+              view === tab.id
+                ? "border-foreground text-foreground"
+                : "border-transparent text-foreground/60 hover:text-foreground"
+            }`}
+          >
+            {t(tab.label)}
+          </button>
+        ))}
+      </nav>
+
       <form onSubmit={handleSearch} className="mt-6 flex max-w-lg gap-2">
         <label htmlFor="post-search" className="sr-only">
           {t("search")}
@@ -274,7 +422,11 @@ export default function PostsPage() {
         </button>
       </form>
 
-      <div className="mt-6 flex min-h-[18rem] flex-1 flex-col rounded-lg border border-foreground/10 bg-foreground/[0.03]">
+      <div
+        role="tabpanel"
+        aria-labelledby={`posts-tab-${view}`}
+        className="mt-6 flex min-h-[18rem] flex-1 flex-col rounded-lg border border-foreground/10 bg-foreground/[0.03]"
+      >
         <div className="h-full flex-1 overflow-x-auto rounded-lg">
           <table className="h-full w-full min-w-[760px] text-left text-sm">
             <thead className="border-b border-foreground/10 text-xs uppercase tracking-wide text-foreground/60">
@@ -322,17 +474,42 @@ export default function PostsPage() {
                     <RowActions
                       label={post.title}
                       editHref={routes.dashboardPostEdit(post.id)}
-                      previewHref={routes.article(post.slug)}
-                      onDelete={() => handleDelete(post)}
+                      previewHref={
+                        view === "trash" ? undefined : routes.article(post.slug)
+                      }
+                      onRestore={
+                        view === "trash" ? () => handleRestore(post) : undefined
+                      }
+                      restorePending={
+                        restorePost.isPending &&
+                        restorePost.variables?.postResource === post.id
+                      }
+                      restoreLabel={
+                        restorePost.isPending &&
+                        restorePost.variables?.postResource === post.id
+                          ? t("restoring")
+                          : t("restore")
+                      }
+                      onDelete={() =>
+                        view === "trash" ? handleDestroy(post) : handleDelete(post)
+                      }
                       deletePending={
-                        deletePost.isPending &&
-                        deletePost.variables?.postResource === post.id
+                        view === "trash"
+                          ? destroyPost.isPending &&
+                            destroyPost.variables?.postResource === post.id
+                          : deletePost.isPending &&
+                            deletePost.variables?.postResource === post.id
                       }
                       deleteLabel={
-                        deletePost.isPending &&
-                        deletePost.variables?.postResource === post.id
-                          ? t("deleting")
-                          : t("delete")
+                        view === "trash"
+                          ? destroyPost.isPending &&
+                            destroyPost.variables?.postResource === post.id
+                            ? t("destroying")
+                            : t("destroy")
+                          : deletePost.isPending &&
+                            deletePost.variables?.postResource === post.id
+                            ? t("deleting")
+                            : t("delete")
                       }
                     />
                     <Link

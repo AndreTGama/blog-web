@@ -3,10 +3,11 @@ import { Suspense } from "react";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Link } from "@/i18n/navigation";
+
 import LanguageSwitcher from "@/components/ui/language-switcher";
 import ThemeToggle from "@/components/ui/theme-toggle";
 import { locales, type Locale } from "@/i18n/constants";
+import { Link } from "@/i18n/navigation";
 import { routes } from "@/i18n/routes";
 
 export default async function Navbar({ locale }: { locale: Locale }) {

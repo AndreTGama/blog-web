@@ -28,11 +28,15 @@ import type {
   AuthorizationExceptionResponse,
   ModelNotFoundExceptionResponse,
   PostsDelete200,
+  PostsDestroy200,
+  PostsDestroy409,
   PostsIndex200,
   PostsIndexParams,
   PostsRestore200,
   PostsShow200,
   PostsStore201,
+  PostsTrash200,
+  PostsTrashParams,
   PostsUpdate200,
   StorePostRequest,
   UpdatePostRequest,
@@ -319,7 +323,150 @@ export const usePostsStore = <TError = AuthenticationExceptionResponse | Authori
       > => {
       return useMutation(getPostsStoreMutationOptions(options), queryClient);
     }
-    export type postsShowResponse200 = {
+    export type postsTrashResponse200 = {
+  data: PostsTrash200
+  status: 200
+}
+
+export type postsTrashResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type postsTrashResponse403 = {
+  data: AuthorizationExceptionResponse
+  status: 403
+}
+
+export type postsTrashResponse422 = {
+  data: ValidationExceptionResponse
+  status: 422
+}
+
+export type postsTrashResponseSuccess = (postsTrashResponse200) & {
+  headers: Headers;
+};
+export type postsTrashResponseError = (postsTrashResponse401 | postsTrashResponse403 | postsTrashResponse422) & {
+  headers: Headers;
+};
+
+export type postsTrashResponse = (postsTrashResponseSuccess | postsTrashResponseError)
+
+export const getPostsTrashUrl = (params?: PostsTrashParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/posts/trash?${stringifiedParams}` : `/v1/posts/trash`
+}
+
+/**
+ * @summary Retrieve a paginated list of soft-deleted posts
+ */
+export const postsTrash = async (params?: PostsTrashParams, options?: RequestInit): Promise<postsTrashResponse> => {
+
+  const res = await fetch(getPostsTrashUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: postsTrashResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as postsTrashResponse
+}
+
+
+
+
+
+export const getPostsTrashQueryKey = (params?: PostsTrashParams,) => {
+    return [
+    `/v1/posts/trash`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getPostsTrashQueryOptions = <TData = Awaited<ReturnType<typeof postsTrash>>, TError = AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>(params?: PostsTrashParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postsTrash>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPostsTrashQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof postsTrash>>> = ({ signal }) => postsTrash(params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postsTrash>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PostsTrashQueryResult = NonNullable<Awaited<ReturnType<typeof postsTrash>>>
+export type PostsTrashQueryError = AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse
+
+
+export function usePostsTrash<TData = Awaited<ReturnType<typeof postsTrash>>, TError = AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>(
+ params: undefined |  PostsTrashParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof postsTrash>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof postsTrash>>,
+          TError,
+          Awaited<ReturnType<typeof postsTrash>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePostsTrash<TData = Awaited<ReturnType<typeof postsTrash>>, TError = AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>(
+ params?: PostsTrashParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postsTrash>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof postsTrash>>,
+          TError,
+          Awaited<ReturnType<typeof postsTrash>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePostsTrash<TData = Awaited<ReturnType<typeof postsTrash>>, TError = AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>(
+ params?: PostsTrashParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postsTrash>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Retrieve a paginated list of soft-deleted posts
+ */
+
+export function usePostsTrash<TData = Awaited<ReturnType<typeof postsTrash>>, TError = AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>(
+ params?: PostsTrashParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postsTrash>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPostsTrashQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type postsShowResponse200 = {
   data: PostsShow200
   status: 200
 }
@@ -796,4 +943,118 @@ export const usePostsRestore = <TError = AuthenticationExceptionResponse | Autho
         TContext
       > => {
       return useMutation(getPostsRestoreMutationOptions(options), queryClient);
+    }
+    export type postsDestroyResponse200 = {
+  data: PostsDestroy200
+  status: 200
+}
+
+export type postsDestroyResponse401 = {
+  data: AuthenticationExceptionResponse
+  status: 401
+}
+
+export type postsDestroyResponse403 = {
+  data: AuthorizationExceptionResponse
+  status: 403
+}
+
+export type postsDestroyResponse404 = {
+  data: ModelNotFoundExceptionResponse
+  status: 404
+}
+
+export type postsDestroyResponse409 = {
+  data: PostsDestroy409
+  status: 409
+}
+
+export type postsDestroyResponseSuccess = (postsDestroyResponse200) & {
+  headers: Headers;
+};
+export type postsDestroyResponseError = (postsDestroyResponse401 | postsDestroyResponse403 | postsDestroyResponse404 | postsDestroyResponse409) & {
+  headers: Headers;
+};
+
+export type postsDestroyResponse = (postsDestroyResponseSuccess | postsDestroyResponseError)
+
+export const getPostsDestroyUrl = (postResource: string,) => {
+
+
+
+
+  return `/v1/posts/${postResource}/destroy`
+}
+
+/**
+ * @summary Permanently destroy a soft-deleted post
+ */
+export const postsDestroy = async (postResource: string, options?: RequestInit): Promise<postsDestroyResponse> => {
+
+  const res = await fetch(getPostsDestroyUrl(postResource),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: postsDestroyResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as postsDestroyResponse
+}
+
+
+
+
+
+export const getPostsDestroyMutationKey = () => ['postsDestroy'] as const;
+
+export const getPostsDestroyMutationOptions = <TError = AuthenticationExceptionResponse | AuthorizationExceptionResponse | ModelNotFoundExceptionResponse | PostsDestroy409,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postsDestroy>>, TError,PostsDestroyMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof postsDestroy>>, TError,PostsDestroyMutationVariables, TContext> => {
+
+const mutationKey = getPostsDestroyMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postsDestroy>>, PostsDestroyMutationVariables> = (props) => {
+          const {postResource} = props ?? {};
+
+          return  postsDestroy(postResource,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostsDestroyMutationResult = NonNullable<Awaited<ReturnType<typeof postsDestroy>>>
+
+    export type PostsDestroyMutationError = AuthenticationExceptionResponse | AuthorizationExceptionResponse | ModelNotFoundExceptionResponse | PostsDestroy409
+    export type PostsDestroyMutationVariables = {postResource: string}
+
+    /**
+ * @summary Permanently destroy a soft-deleted post
+ */
+export const usePostsDestroy = <TError = AuthenticationExceptionResponse | AuthorizationExceptionResponse | ModelNotFoundExceptionResponse | PostsDestroy409,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postsDestroy>>, TError,PostsDestroyMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postsDestroy>>,
+        TError,
+        PostsDestroyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostsDestroyMutationOptions(options), queryClient);
     }

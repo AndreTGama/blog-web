@@ -12,6 +12,9 @@ type RowActionsProps = {
   label: string;
   editHref: PreviewHref;
   previewHref?: PreviewHref;
+  onRestore?: () => void;
+  restorePending?: boolean;
+  restoreLabel?: string;
   onDelete: () => void;
   deletePending: boolean;
   deleteLabel: string;
@@ -21,6 +24,9 @@ export default function RowActions({
   label,
   editHref,
   previewHref,
+  onRestore,
+  restorePending = false,
+  restoreLabel,
   onDelete,
   deletePending,
   deleteLabel,
@@ -163,6 +169,20 @@ export default function RowActions({
               >
                 {t("preview")}
               </Link>
+            )}
+            {onRestore && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onRestore();
+                }}
+                disabled={restorePending}
+                className="block w-full rounded px-3 py-2 text-left text-sm transition-colors hover:bg-foreground/5 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {restoreLabel ?? t("restore")}
+              </button>
             )}
             <button
               type="button"

@@ -12,7 +12,7 @@ export interface PostResource {
   id: string;
   /** @nullable */
   cover_image: string | null;
-  allow_comments: string;
+  allow_comments: boolean;
   locale: 'pt' | 'en';
   translation_group_id: string;
   title: string;
@@ -31,4 +31,6 @@ export interface PostResource {
   created_at: string | null;
   /** @nullable */
   updated_at: string | null;
+  /** @nullable */
+  deleted_at: string | null;
 }

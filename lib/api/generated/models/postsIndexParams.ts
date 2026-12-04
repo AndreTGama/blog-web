@@ -19,6 +19,14 @@ limit?: number;
 page?: number;
 order_by?: PostsIndexOrderBy;
 order_direction?: PostsIndexOrderDirection;
+/**
+ * @maxLength 255
+ */
 'filters[search]'?: string;
 'filters[locale]'?: string;
+'filters[status]'?: string;
+/**
+ * @maxLength 4096
+ */
+'filters[category_ids]'?: string;
 };
