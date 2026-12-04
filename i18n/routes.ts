@@ -1,6 +1,6 @@
 export const routes = {
   home: "/",
-  login: "/login",
+  login: "/acesso",
   articles: "/artigos",
   article: (slug: string) => ({
     pathname: "/artigos/[slug]" as const,

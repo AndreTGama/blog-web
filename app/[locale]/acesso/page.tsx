@@ -7,12 +7,7 @@ export default function LoginPage() {
     <main>
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="relative hidden h-screen w-1/2 lg:block">
-          <Image
-            src="/img/login.png"
-            alt=""
-            className="object-cover"
-            fill
-          />
+          <Image src="/img/login.png" alt="" className="object-cover" fill />
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-black/45"

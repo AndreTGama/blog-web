@@ -66,7 +66,7 @@ export default function DashboardShell({ children }: DashboardShellProps) {
   useEffect(() => {
     if (authResponse?.status === 401) {
       queryClient.removeQueries();
-      router.replace("/login");
+      router.replace(routes.login);
       router.refresh();
     }
   }, [authResponse, queryClient, router]);
@@ -99,20 +99,20 @@ export default function DashboardShell({ children }: DashboardShellProps) {
         if (response.status === 200 || response.status === 401) {
           queryClient.removeQueries();
           toast.success(t("logoutSuccess"));
-          router.replace("/login");
+          router.replace(routes.login);
           router.refresh();
           return;
         }
 
         toast.error(t("logoutError"));
         queryClient.removeQueries();
-        router.replace("/login");
+        router.replace(routes.login);
         router.refresh();
       },
       onError: () => {
         toast.error(t("logoutConnectionError"));
         queryClient.removeQueries();
-        router.replace("/login");
+        router.replace(routes.login);
         router.refresh();
       },
     });

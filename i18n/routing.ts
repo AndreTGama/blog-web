@@ -7,7 +7,7 @@ export const routing = defineRouting({
   localePrefix: "as-needed",
   pathnames: {
     "/": "/",
-    "/login": "/login",
+    "/acesso": "/acesso",
     "/dashboard": "/dashboard",
     "/dashboard/categories": "/dashboard/categories",
     "/dashboard/categories/new": "/dashboard/categories/new",

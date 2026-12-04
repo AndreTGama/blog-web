@@ -3,6 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { defaultLocale } from "@/i18n/constants";
+import { routes } from "@/i18n/routes";
 import { getServerApiUrl } from "@/lib/api/server-url";
 import { SESSION_COOKIE_NAME } from "./session-config";
 
@@ -10,7 +11,7 @@ export async function requireDashboardSession(locale: string) {
   const cookieStore = await cookies();
   const accessToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const loginPath =
-    locale === defaultLocale ? "/login" : `/${locale}/login`;
+    locale === defaultLocale ? routes.login : `/${locale}${routes.login}`;
 
   if (!accessToken) redirect(loginPath);
 
